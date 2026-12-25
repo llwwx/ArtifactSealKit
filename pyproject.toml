@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "artifactsealkit"
+version = "0.1.0"
+description = "Verify portable experiment manifests against real files."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "0BSD"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.scripts]
+artifactsealkit = "artifactsealkit:main"
+
+[tool.setuptools]
+py-modules = ["artifactsealkit"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B"]

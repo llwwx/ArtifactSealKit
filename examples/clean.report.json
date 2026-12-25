@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "ok": true,
+  "summary": {
+    "declared": 1,
+    "matched": 1,
+    "failed": 0
+  },
+  "details": {
+    "failures": []
+  }
+}
