@@ -58,7 +58,7 @@ artifactsealkit examples/flagged.json
 
 ## 工作原理
 
-files 把相对路径映射到 SHA-256 十六进制摘要。路径相对于清单所在目录，解析后必须仍在目录内。
+分块读取声明的文件并核对 SHA-256 摘要。缺失文件和摘要不符计入 `failed`。设置 `inventory_dirs` 后，多出的文件单列为 `undeclared`，也会触发复核。
 
 ## 集成示例
 
@@ -100,7 +100,7 @@ artifactsealkit examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+非空对象 `files` 将相对 POSIX 路径映射到 64 位十六进制摘要。路径以清单所在目录为基准，不允许空路径段、`.`、`..`、反斜杠或冒号。指向目录外的链接会被拒绝。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -134,7 +134,7 @@ artifactsealkit [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-校验结果只说明字节是否相符，作者身份需要另行核实。
+校验只读取字节，不执行文件。摘要相符无法证明文件的作者身份，也无法验证科研结论是否正确。
 
 ## 开发验证
 

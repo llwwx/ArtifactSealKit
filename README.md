@@ -58,7 +58,7 @@ artifactsealkit examples/flagged.json
 
 ## How it works
 
-Results copied between machines may change or disappear. Resolve explicitly declared relative files inside a manifest's directory and compare SHA-256 hashes without executing content.
+Read declared files in blocks and compare their SHA-256 digests. A missing file or mismatched digest counts toward `failed`. With `inventory_dirs`, extra files count separately under `undeclared` and also trigger review.
 
 ## Integration
 
@@ -100,7 +100,7 @@ artifactsealkit examples/clean.json --json > report.json
 
 ## Input and output
 
-files maps safe, relative POSIX-style paths to SHA-256 hex strings. Files resolve relative to the input JSON directory; paths outside that directory and symlinks to external paths are rejected.
+The nonempty `files` object maps relative POSIX paths to 64 hexadecimal digits per digest. Paths resolve from the manifest directory. Empty components, `.`, `..`, backslashes and colons are invalid. A link resolving outside the directory is rejected.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -134,7 +134,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Integrity only: a matching digest does not authenticate the author or scientific result.
+The checker reads bytes without executing the files. A matching digest cannot establish who produced a file or whether its scientific conclusions are correct.
 
 ## Development
 
