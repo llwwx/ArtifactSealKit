@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="352" viewBox="0 0 960 352" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
 <title id="title">The manifest contains metrics.csv but the bundle contains one more file</title>
-<desc id="desc">¤failed: 0¤ covers the declared file. ¤undeclared: 1¤ points to ¤bundle/old.csv¤. Review the extra export before shipping the folder.</desc>
+<desc id="desc">failed: 0 covers the declared file. undeclared: 1 points to bundle/old.csv. Review the extra export before shipping the folder.</desc>
 <rect x="0" y="0" width="960" height="352" rx="0" fill="#f2f6eb"/>
 <text x="48" y="50" font-size="17" fill="#146655" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="1.4">MANIFEST</text>
 <text x="549" y="50" font-size="17" fill="#146655" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="1.4">ON DISK</text>

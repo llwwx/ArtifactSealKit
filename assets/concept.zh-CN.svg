@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="352" viewBox="0 0 960 352" role="img" aria-labelledby="title desc" font-family="Arial,'Helvetica Neue','Microsoft YaHei','Noto Sans CJK SC',sans-serif">
 <title id="title">清单只声明 metrics.csv，交付目录里还多一个文件</title>
-<desc id="desc">¤failed: 0¤ 表示声明的文件已通过核对。¤undeclared: 1¤ 指向 ¤bundle/old.csv¤。交付前应确认这个额外导出物是否应当保留。</desc>
+<desc id="desc">failed: 0 表示声明的文件已通过核对。undeclared: 1 指向 bundle/old.csv。交付前应确认这个额外导出物是否应当保留。</desc>
 <rect x="0" y="0" width="960" height="352" rx="0" fill="#f2f6eb"/>
 <text x="48" y="50" font-size="17" fill="#146655" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="0.9">清单</text>
 <text x="549" y="50" font-size="17" fill="#146655" font-weight="700" font-family="Consolas,Menlo,'Liberation Mono','Microsoft YaHei',monospace" letter-spacing="0.9">目录实况</text>
