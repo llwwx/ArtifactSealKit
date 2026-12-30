@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="ArtifactSealKit · Verify portable experiment manifests against real files." width="100%">
+<img src="assets/banner.svg" alt="ArtifactSealKit · The manifest contains metrics.csv but the bundle contains one more file" width="100%">
 
-**Verify portable experiment manifests against real files.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**Verify declared SHA-256 files and catch undeclared leftovers in the folders you plan to ship.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/ArtifactSealKit/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+Before sending a results folder, answer two questions. **Did the declared files arrive intact?** **Did anything else get in?** A matching checksum answers only the first.
 
 ## One minute · Catch an old result in a new bundle
 
@@ -30,13 +30,17 @@ python artifactsealkit.py examples/stale_export.json --json
 
 Choose nonempty, manifest-relative directories. The recursive inventory includes hidden files, rejects linked and special entries, and lists undeclared files in sorted relative-path order. Overlapping roots count once. Keep the manifest outside these folders. `failed` counts missing or mismatched declarations, `undeclared` counts extras. Either causes review. Omit the list to check declared paths only. Use a stationary directory tree.
 
+<img src="assets/demo.svg" alt="stale_export.json · ArtifactSealKit terminal output and exit 1" width="100%">
+
 ## Why ArtifactSealKit?
 
 - A file disappears in transit.
 - A copied file contains stale bytes.
 - A manifest points outside its directory.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · failed" width="100%">
+<img src="assets/concept.svg" alt="The manifest contains metrics.csv but the bundle contains one more file" width="100%">
+
+`failed: 0` covers the declared file. `undeclared: 1` points to `bundle/old.csv`. Review the extra export before shipping the folder.
 
 ## Quick start
 
@@ -53,8 +57,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 artifactsealkit examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="ArtifactSealKit terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -137,6 +139,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 The checker reads bytes without executing the files. A matching digest cannot establish who produced a file or whether its scientific conclusions are correct.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 
