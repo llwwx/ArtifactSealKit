@@ -12,6 +12,24 @@
 
 </div>
 
+## 一分钟上手 · 找出混进新交付包的旧结果
+
+[metrics.csv](examples/bundle/metrics.csv) 的校验值正确。增加 `"inventory_dirs":["bundle"]` 后，还能找到上一次导出遗留的 [old.csv](examples/bundle/old.csv)。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python artifactsealkit.py examples/stale_export.json --json
+```
+
+[完整输入](examples/stale_export.json) · [完整报告](examples/stale_export.report.json) · 退出码 `1` · `details.failures`
+
+```json
+[{"path": "bundle/old.csv", "reason": "undeclared"}]
+```
+
+填写非空目录列表，路径相对清单。递归清点包含隐藏文件，拒绝链接和特殊文件，按相对路径排序列出未声明文件，重叠目录不重复计数。请把清单放在这些目录之外。`failed` 统计缺失或校验不符的声明项，`undeclared` 统计额外文件，任一非零即需复核。省略该列表时只检查声明路径。核验期间请保持目录内容稳定。
+
 ## 为什么用 ArtifactSealKit
 
 - 拷贝时遗漏文件。

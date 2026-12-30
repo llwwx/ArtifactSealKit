@@ -12,6 +12,24 @@
 
 </div>
 
+## One minute · Catch an old result in a new bundle
+
+The checksum for [metrics.csv](examples/bundle/metrics.csv) matches. Adding `"inventory_dirs":["bundle"]` also finds [old.csv](examples/bundle/old.csv), left behind by an earlier export.
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python artifactsealkit.py examples/stale_export.json --json
+```
+
+[Input](examples/stale_export.json) · [Full report](examples/stale_export.report.json) · Exit `1` · `details.failures`
+
+```json
+[{"path": "bundle/old.csv", "reason": "undeclared"}]
+```
+
+Choose nonempty, manifest-relative directories. The recursive inventory includes hidden files, rejects linked and special entries, and lists undeclared files in sorted relative-path order. Overlapping roots count once. Keep the manifest outside these folders. `failed` counts missing or mismatched declarations, `undeclared` counts extras. Either causes review. Omit the list to check declared paths only. Use a stationary directory tree.
+
 ## Why ArtifactSealKit?
 
 - A file disappears in transit.

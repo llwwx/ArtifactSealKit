@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Verify portable experiment manifests against real files."""
 
 from __future__ import annotations
 
@@ -52,6 +52,56 @@ PROJECT = "ArtifactSealKit"
 TAGLINE = "Verify portable experiment manifests against real files."
 
 
+def _relative(name):
+    if (
+        not isinstance(name, str)
+        or not name
+        or "\\" in name
+        or ":" in name
+        or any(part in ("", ".", "..") for part in name.split("/"))
+    ):
+        raise ValueError("unsafe path or invalid digest")
+    return name
+
+
+def _inventory(base, folders):
+    """Walk only explicitly scoped artifact directories and reject linked paths."""
+    import stat
+
+    if not isinstance(folders, list) or not folders:
+        raise ValueError("inventory_dirs must be a nonempty list")
+    roots = [_relative(name) for name in folders]
+    if len(roots) != len(set(roots)):
+        raise ValueError("duplicate inventory directory")
+    pending = []
+    for name in roots:
+        folder = base / name
+        if folder.resolve() != folder or not folder.is_dir():
+            raise ValueError(f"expected a local directory: {name}")
+        pending.append(folder)
+    seen = set()
+    found = set()
+    while pending:
+        directory = pending.pop()
+        if directory in seen:
+            continue
+        seen.add(directory)
+        for entry in directory.iterdir():
+            info = entry.lstat()
+            if (
+                stat.S_ISLNK(info.st_mode)
+                or getattr(info, "st_file_attributes", 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            ):
+                raise ValueError(f"linked entry in inventory: {entry.name}")
+            if stat.S_ISDIR(info.st_mode):
+                pending.append(entry)
+            elif stat.S_ISREG(info.st_mode):
+                found.add(entry.relative_to(base).as_posix())
+            else:
+                raise ValueError(f"special entry in inventory: {entry.name}")
+    return found
+
+
 def analyze(data, base_dir):
     import re
 
@@ -61,16 +111,11 @@ def analyze(data, base_dir):
     base = base_dir.resolve()
     failures = []
     matched = 0
+    inventory = _inventory(base, data["inventory_dirs"]) if "inventory_dirs" in data else None
+    for name in files:
+        _relative(name)
     for k, v in sorted(files.items()):
-        if (
-            not isinstance(k, str)
-            or not k
-            or "\\" in k
-            or ":" in k
-            or any(x in ("", ".", "..") for x in k.split("/"))
-            or not isinstance(v, str)
-            or not re.fullmatch("[0-9a-fA-F]{64}", v)
-        ):
+        if not isinstance(v, str) or not re.fullmatch("[0-9a-fA-F]{64}", v):
             raise ValueError("unsafe path or invalid digest")
         path = (base / k).resolve()
         if not path.is_relative_to(base):
@@ -86,11 +131,12 @@ def analyze(data, base_dir):
             failures.append({"path": k, "reason": "digest_mismatch", "actual": h.hexdigest()})
         else:
             matched += 1
-    return report(
-        not failures,
-        {"declared": len(files), "matched": matched, "failed": len(failures)},
-        {"failures": failures},
-    )
+    summary = {"declared": len(files), "matched": matched, "failed": len(failures)}
+    if inventory is not None:
+        extras = sorted(inventory - files.keys())
+        summary["undeclared"] = len(extras)
+        failures.extend({"path": name, "reason": "undeclared"} for name in extras)
+    return report(not failures, summary, {"failures": failures})
 
 
 def main(argv=None):
@@ -109,7 +155,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:
